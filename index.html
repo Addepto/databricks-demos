@@ -50,6 +50,15 @@ h2{font-size:28px;font-weight:700;margin:0 0 6px;text-align:center}
 .how summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
 .how ol{margin:8px 0 0;padding-left:20px;color:var(--soft)}
 .how li{margin-bottom:6px}
+.contact-sec{padding:8px 24px 72px}
+.contacts{display:grid;grid-template-columns:repeat(2,minmax(0,400px));gap:22px;justify-content:center}
+.person{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;box-shadow:0 2px 14px rgba(20,40,90,.08)}
+.person .av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px}
+.person b{display:block;font-size:17px;font-weight:600}
+.person span{display:block;font-size:13px;color:var(--soft)}
+.person a{color:var(--accent);font-size:14px;font-weight:500;text-decoration:none;overflow-wrap:break-word}
+.person a:hover,.person a:focus-visible{text-decoration:underline}
+@media(max-width:700px){.contacts{grid-template-columns:minmax(0,1fr)}}
 #viewer{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);flex-direction:column}
 #viewer.on{display:flex}
 #bar{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--blue);color:#fff;font-size:14px}
@@ -92,6 +101,14 @@ h2{font-size:28px;font-weight:700;margin:0 0 6px;text-align:center}
   </div>
 </section>
 
+<section class="contact-sec">
+  <div class="wrap">
+    <h2>Questions or a live walkthrough?</h2>
+    <p class="note">Get in touch with us: we will show the live apps on Databricks or adapt a demo to your customer.</p>
+    <div class="contacts" id="contacts"></div>
+  </div>
+</section>
+
 <div id="viewer" role="dialog" aria-label="Demo">
   <div id="bar"><button id="back" type="button">← All demos</button><span class="t" id="vt"></span><span class="s">Click-through prototype · sample data</span></div>
   <iframe id="frame" title="Demo"></iframe>
@@ -99,6 +116,8 @@ h2{font-size:28px;font-weight:700;margin:0 0 6px;text-align:center}
 
 <script>
 {
+  // Bump on every release, so browsers load the new demo files instead of a cached copy
+  const VERSION = '2026-12-15.2';
   const demos = [
     {id:'trial-data-quality', steps:['Issue queue: click the “Likely real” column to rank the 326 open issues.','Filter Site → 7, open subject 0468 “Possible unreported AE” (Site answered): headache in the diary, only a rash in EDC; AI says not reported, 96% likely real.','Send to site: the query the AI drafted is already filled in.','Comment “Investigator says the subject is on active drug”: it is held for blinding review.','View as (bottom left) → Unblinded reviewer → Blinding review: the held comment waits there.','Model quality, then Ask Genie for the recorded answers.'], tag:'Life sciences', name:'Clinical trial data quality', short:'Trial data quality', path:'trial-data-quality/index.html',
      text:'Data managers find and resolve data issues across a trial’s EDC, eCOA and IxRS, with AI that catches what rules miss.',
@@ -114,10 +133,18 @@ h2{font-size:28px;font-weight:700;margin:0 0 6px;text-align:center}
   const list = document.getElementById('demos');
   list.innerHTML = demos.map(d => `<article class="demo"><div class="tag">${esc(d.tag)}</div><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><ul>${d.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul><details class="how"><summary>How to show it in 5 minutes</summary><ol>${d.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details><button class="go" type="button" data-id="${d.id}" ${d.path ? '' : 'disabled'}>${d.path ? 'Open the demo' : 'Being prepared'}</button></article>`).join('');
   document.getElementById('nav').innerHTML = demos.map(d => `<a href="#${d.id}">${esc(d.short)}</a>`).join('');
+  // Contacts: the addresses are put together here, not written out in the page, to keep simple scrapers away
+  const people = [['Bartosz Obstawski', 'Databricks demos', 'bartosz.obstawski'], ['Edwin Lisowski', 'Co-founder', 'edwin.lisowski']];
+  const domain = ['addepto', 'com'].join('.');
+  document.getElementById('contacts').innerHTML = people.map(([name, role, user]) => {
+    const mail = user + '@' + domain;
+    const initials = name.split(' ').map(w => w[0]).join('');
+    return `<div class="person"><div class="av" aria-hidden="true">${esc(initials)}</div><div><b>${esc(name)}</b><span>${esc(role)}</span><a href="mailto:${esc(mail)}">${esc(mail)}</a></div></div>`;
+  }).join('');
   const viewer = document.getElementById('viewer'), frame = document.getElementById('frame'), vt = document.getElementById('vt');
   const show = () => {
     const d = demos.find(x => '#' + x.id === location.hash && x.path);
-    if (d) { if (frame.dataset.id !== d.id) { frame.src = d.path; frame.dataset.id = d.id; } vt.textContent = d.name; viewer.classList.add('on'); }
+    if (d) { if (frame.dataset.id !== d.id) { frame.src = d.path + '?v=' + VERSION; frame.dataset.id = d.id; } vt.textContent = d.name; viewer.classList.add('on'); }
     else viewer.classList.remove('on');
   };
   list.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && !b.disabled) location.hash = b.dataset.id; });
