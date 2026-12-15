@@ -47,7 +47,12 @@ h2{font-size:28px;font-weight:700;margin:0 0 6px;text-align:center}
 .go:disabled{background:var(--tint);color:var(--soft);cursor:default}
 .go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .how{margin:0 0 20px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
-.how summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+.how summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center;gap:10px;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.how[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.how summary:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.how summary::after{transition:none}}
 .how ol{margin:8px 0 0;padding-left:20px;color:var(--soft)}
 .how li{margin-bottom:6px}
 .contact-sec{padding:8px 24px 72px}
